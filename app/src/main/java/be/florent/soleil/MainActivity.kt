@@ -364,7 +364,7 @@ class MainActivity : Activity() {
             deyeForm.addView(TextView(this, null, 0, R.style.Label).apply { text = label }, lp(12))
             val e = LayoutInflater.from(this).inflate(R.layout.item_field, deyeForm, false) as EditText
             e.inputType = type
-            e.selectAllOnFocus = false
+            e.setSelectAllOnFocus(false)
             deyeForm.addView(e, lp(6))
             return e
         }
