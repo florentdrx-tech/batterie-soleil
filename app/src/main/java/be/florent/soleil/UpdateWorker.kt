@@ -19,6 +19,7 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
         return try {
             Store.saveDays(ctx, Forecast.fetch(Store.load(ctx)))
             Store.autoCalibrate(ctx)
+            Deye.sync(ctx)
             SolarWidget.refreshAll(ctx)
             Result.success()
         } catch (e: Exception) {

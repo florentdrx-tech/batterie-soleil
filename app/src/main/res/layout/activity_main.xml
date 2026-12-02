@@ -726,6 +726,27 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Onduleur -->
+            <LinearLayout
+                android:id="@+id/cardDeye"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/card_bg"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:id="@+id/deyeTitle"
+                    style="@style/CardTitle" />
+
+                <LinearLayout
+                    android:id="@+id/deyeBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
             <!-- Tarif -->
             <LinearLayout
                 android:id="@+id/cardTar"

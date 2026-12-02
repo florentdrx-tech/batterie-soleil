@@ -150,6 +150,7 @@ class MainActivity : Activity() {
         Pro.start(this)
         findViewById<View>(R.id.proBadge).setOnClickListener { Pro.showPaywall(this) }
         setupProCard()
+        setupDeye()
         applyPro()
         Reminders.schedule(this)
         handleOpen(intent)
@@ -253,6 +254,9 @@ class MainActivity : Activity() {
         lockCard(R.id.cardTar, !pro, L.t(
             "Encode ton tarif (bi-horaire, heures creuses, tarif capacitaire) pour connaître le coût de chaque appareil.",
             "Geef je tarief in (dag/nacht, daluren, capaciteitstarief) om de kost van elk toestel te kennen."))
+        lockCard(R.id.cardDeye, !pro, L.t(
+            "Relie ton onduleur Deye : niveau de batterie en direct et production encodée automatiquement chaque jour.",
+            "Koppel je Deye-omvormer: batterijniveau live en productie elke dag automatisch ingegeven."))
         lockCard(R.id.cardShade, !pro, L.t(
             "Relève les arbres et bâtiments qui font de l'ombre : la prévision en tient compte selon la saison.",
             "Meet de bomen en gebouwen op die schaduw werpen: de voorspelling houdt er rekening mee per seizoen."))
@@ -326,6 +330,133 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         if (Pro.onChange != null) Pro.onChange = null
         super.onDestroy()
+    }
+
+    // ---------- Onduleur Deye ----------
+
+    private lateinit var deyeStatus: TextView
+    private lateinit var deyeForm: LinearLayout
+    private lateinit var deyeLinked: LinearLayout
+
+    private fun setupDeye() {
+        findViewById<TextView>(R.id.deyeTitle).text = L.t("Mon onduleur (Deye)", "Mijn omvormer (Deye)")
+        val body = findViewById<LinearLayout>(R.id.deyeBody)
+        val dp = resources.displayMetrics.density
+        fun lp(top: Int = 0) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = (top * dp).toInt() }
+
+        body.addView(TextView(this, null, 0, R.style.Body).apply {
+            text = L.t(
+                "Relie l'appli à Deye Cloud : le niveau de batterie se met à jour tout seul et la production de chaque jour est encodée automatiquement pour affiner les prévisions.",
+                "Koppel de app aan Deye Cloud: het batterijniveau wordt vanzelf bijgewerkt en de productie van elke dag wordt automatisch ingegeven om de voorspellingen te verfijnen.")
+        }, lp(4))
+        deyeStatus = TextView(this, null, 0, R.style.Body).apply { setTextColor(getColor(R.color.fg)) }
+        body.addView(deyeStatus, lp(10))
+
+        // Formulaire de connexion
+        deyeForm = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        deyeForm.addView(TextView(this, null, 0, R.style.Body).apply {
+            text = L.t(
+                "1. Connecte-toi sur developer.deyecloud.com avec ton compte Deye Cloud et crée une application : tu obtiens un AppID et un AppSecret.\n2. Entre-les ci-dessous avec ton e-mail et ton mot de passe Deye Cloud.",
+                "1. Meld je aan op developer.deyecloud.com met je Deye Cloud-account en maak een applicatie aan: je krijgt een AppID en een AppSecret.\n2. Vul ze hieronder in met je e-mail en wachtwoord van Deye Cloud.")
+        }, lp(10))
+        fun field(label: String, type: Int): EditText {
+            deyeForm.addView(TextView(this, null, 0, R.style.Label).apply { text = label }, lp(12))
+            val e = LayoutInflater.from(this).inflate(R.layout.item_field, deyeForm, false) as EditText
+            e.inputType = type
+            e.selectAllOnFocus = false
+            deyeForm.addView(e, lp(6))
+            return e
+        }
+        val txt = android.text.InputType.TYPE_CLASS_TEXT
+        val appId = field("AppID", txt or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
+        val secret = field("AppSecret", txt or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        val email = field(L.t("E-mail Deye Cloud", "E-mail Deye Cloud"), txt or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        val pwd = field(L.t("Mot de passe Deye Cloud", "Wachtwoord Deye Cloud"), txt or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        deyeForm.addView(TextView(this, null, 0, R.style.Body).apply {
+            text = L.t("Ton mot de passe n'est pas enregistré en clair : seule son empreinte chiffrée, demandée par Deye, reste sur le téléphone.",
+                "Je wachtwoord wordt niet leesbaar opgeslagen: alleen de versleutelde vingerafdruk die Deye vraagt, blijft op de telefoon.")
+            textSize = 11f
+        }, lp(8))
+        val connect = Button(this, null, 0, R.style.PrimaryButton).apply { text = L.t("Connecter", "Koppelen") }
+        deyeForm.addView(connect, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (52 * dp).toInt()).apply { topMargin = (12 * dp).toInt() })
+        body.addView(deyeForm, lp())
+
+        // Une fois connecté
+        deyeLinked = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val sync = Button(this, null, 0, R.style.PrimaryButton).apply { text = L.t("Synchroniser maintenant", "Nu synchroniseren") }
+        deyeLinked.addView(sync, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (52 * dp).toInt()).apply { topMargin = (12 * dp).toInt() })
+        val off = TextView(this).apply {
+            text = L.t("Déconnecter l'onduleur", "Omvormer ontkoppelen")
+            setTextColor(getColor(R.color.sun)); textSize = 14f
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, (12 * dp).toInt(), 0, (4 * dp).toInt())
+        }
+        deyeLinked.addView(off, lp())
+        body.addView(deyeLinked, lp())
+
+        connect.setOnClickListener {
+            val a = appId.text.toString().trim(); val sc = secret.text.toString().trim()
+            val em = email.text.toString().trim(); val pw = pwd.text.toString()
+            if (a.isEmpty() || sc.isEmpty() || em.isEmpty() || pw.isEmpty()) {
+                deyeStatus.text = L.t("Remplis les quatre champs.", "Vul de vier velden in.")
+                return@setOnClickListener
+            }
+            (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(pwd.windowToken, 0)
+            deyeStatus.text = L.t("Connexion à Deye Cloud…", "Verbinden met Deye Cloud…")
+            connect.isEnabled = false
+            Thread {
+                val r = runCatching { Deye.connect(this, a, sc, em, pw).also { Deye.sync(this) } }
+                runOnUiThread {
+                    connect.isEnabled = true
+                    pwd.setText("")
+                    if (r.isFailure) {
+                        deyeStatus.text = L.t("⚠ Connexion impossible : ", "⚠ Koppeling mislukt: ") +
+                            (r.exceptionOrNull()?.message ?: "?") +
+                            L.t("\nVérifie l'AppID, l'AppSecret, l'e-mail et le mot de passe.", "\nControleer AppID, AppSecret, e-mail en wachtwoord.")
+                    } else {
+                        fillFields(); show(); SolarWidget.refreshAll(this)
+                        renderDeye()
+                    }
+                }
+            }.start()
+        }
+        sync.setOnClickListener {
+            deyeStatus.text = L.t("Synchronisation…", "Synchroniseren…")
+            Thread {
+                Deye.sync(this)
+                runOnUiThread { fillFields(); show(); SolarWidget.refreshAll(this); renderDeye() }
+            }.start()
+        }
+        off.setOnClickListener {
+            Deye.disconnect(this)
+            renderDeye(); show()
+        }
+        renderDeye()
+    }
+
+    private fun renderDeye() {
+        if (!::deyeStatus.isInitialized) return
+        val linked = Deye.connected(this)
+        deyeForm.visibility = if (linked) View.GONE else View.VISIBLE
+        deyeLinked.visibility = if (linked) View.VISIBLE else View.GONE
+        if (!linked) {
+            if (deyeStatus.text.isNullOrEmpty() || deyeStatus.text.startsWith("✓")) deyeStatus.text = ""
+            deyeStatus.visibility = if (deyeStatus.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            return
+        }
+        deyeStatus.visibility = View.VISIBLE
+        val sb = StringBuilder(L.t("✓ Connecté à « ${Deye.stationName(this)} »", "✓ Gekoppeld aan „${Deye.stationName(this)}”"))
+        Deye.lastLive(this)?.let { l ->
+            val time = java.time.Instant.ofEpochMilli(l.time).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
+            sb.append("\n").append(L.t("Production en ce moment : ", "Productie nu: ")).append(String.format(fr, "%.1f kW", l.genW / 1000.0))
+            l.soc?.let { sb.append(" · 🔋 ${it.roundToInt()} %") }
+            sb.append(" (").append(String.format(fr, "%02d:%02d", time.hour, time.minute)).append(")")
+        }
+        val n = Store.calibs(this).size
+        if (n > 0) sb.append("\n").append(L.t("$n jour(s) de production dans l'historique.", "$n dag(en) productie in de historiek."))
+        Deye.lastError(this)?.let { sb.append("\n⚠ ").append(L.t("Dernière synchronisation : ", "Laatste synchronisatie: ")).append(it) }
+        deyeStatus.text = sb.toString()
     }
 
     // ---------- Tarif ----------
@@ -514,6 +645,7 @@ class MainActivity : Activity() {
         renderCalibs()
         renderShade()
         renderDiag()
+        renderDeye()
         settingsSummary.text = L.t("${f1(c.p1)} kWc à ${c.a1.roundToInt()}° + ${f1(c.p2)} kWc à ${c.a2.roundToInt()}°", "${f1(c.p1)} kWp op ${c.a1.roundToInt()}° + ${f1(c.p2)} kWp op ${c.a2.roundToInt()}°")
     }
 
@@ -543,6 +675,12 @@ class MainActivity : Activity() {
         val p = Forecast.battPct(c, k)
         kwh.text = f1(k)
         meta.text = L.t("${sky(t)}  ${f1(t.sun)} h de soleil · ${t.cloud.roundToInt()} % de nuages", "${sky(t)}  ${f1(t.sun)} u zon · ${t.cloud.roundToInt()} % bewolking")
+        val live = if (Pro.isPro(this) && Deye.connected(this)) Deye.lastLive(this) else null
+        if (live != null && System.currentTimeMillis() - live.time < 90 * 60 * 1000L) {
+            meta.text = meta.text.toString() + "\n" + L.t("⚡ En direct : ", "⚡ Live: ") +
+                String.format(fr, "%.1f kW", live.genW / 1000.0) +
+                (live.soc?.let { " · 🔋 ${it.roundToInt()} %" } ?: "")
+        }
         val pro = Pro.isPro(this)
         val lvl = if (pro) Store.level(this) else null
         val end = lvl?.let { Forecast.endLevel(c, t, it.first / 100.0, it.second) }
@@ -631,6 +769,7 @@ class MainActivity : Activity() {
             val r = runCatching {
                 Store.saveDays(act, Forecast.fetch(Store.load(act)))
                 Store.autoCalibrate(act)
+                Deye.sync(act)
             }
             runOnUiThread {
                 if (r.isFailure) {

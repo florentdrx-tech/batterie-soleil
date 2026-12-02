@@ -70,6 +70,7 @@ object Reminders {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (!nm.areNotificationsEnabled()) return
         if (!Pro.isPro(ctx)) return
+        if (Deye.connected(ctx)) return  // l'onduleur fournit batterie et production automatiquement
 
         // Pas de rappel si c'est déjà fait aujourd'hui
         val today = LocalDate.now().toString()
