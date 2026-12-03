@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soleil &amp; Batterie · Politique de confidentialité</title>
+<style>
+:root{--bg:#f6f7f5;--fg:#17232c;--muted:#5b6870;--line:#dde3e0;--accent:#b7791f;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1720;--fg:#eaf0f2;--muted:#8fa0aa;--line:#2a3844;--accent:#f2b632;--card:#18232e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px max(18px,env(safe-area-inset-left)) 64px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 4px}
+h2{font-size:1.15rem;margin:2em 0 .4em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1rem;margin:1.4em 0 .3em}
+p,li{max-width:65ch}
+.meta{color:var(--muted);margin:0 0 1.2em}
+.lang{display:flex;gap:10px;margin:0 0 24px}
+.lang a{color:var(--accent);font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 14px;background:var(--card)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.wrap{overflow-x:auto}
+a{color:var(--accent)}
+section+section{margin-top:56px}
+</style>
+</head>
+<body>
+<main>
+<nav class="lang"><a href="#fr">Français</a><a href="#nl">Nederlands</a></nav>
+
+<section id="fr" lang="fr">
+<h1>Politique de confidentialité</h1>
+<p class="meta">Application « Soleil &amp; Batterie » (Android) · Dernière mise à jour : 3 décembre 2026</p>
+
+<div class="box"><p><strong>En bref :</strong> l'application n'a pas de compte utilisateur, ne contient ni publicité ni outil de mesure d'audience, et ne vend aucune donnée. Tes réglages et tes chiffres restent sur ton téléphone. Seules les informations nécessaires sont envoyées aux services cités ci-dessous, pour obtenir la météo, trouver une adresse, lire ton onduleur ou gérer ton abonnement.</p></div>
+
+<h2>1. Responsable du traitement</h2>
+<p>Florent Durieux, développeur indépendant, Aiseau-Presles (Belgique).<br>Contact : <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a></p>
+
+<h2>2. Données enregistrées sur ton téléphone</h2>
+<p>Ces données sont stockées uniquement dans l'espace privé de l'application sur ton appareil. Le développeur n'y a pas accès.</p>
+<ul>
+<li>Ton installation : position (coordonnées et nom du lieu trouvés à partir de l'adresse que tu saisis), puissance, orientation et inclinaison des panneaux, capacité de la batterie, consommation habituelle.</li>
+<li>Tes saisies : production réelle par jour, niveau de batterie, obstacles (ombres), appareils et consommations, tarif d'électricité, heures des rappels.</li>
+<li>Les prévisions météo téléchargées.</li>
+<li>Si tu relies un onduleur Deye : l'AppID et l'AppSecret que tu as créés, ton e-mail Deye Cloud, l'<strong>empreinte SHA-256</strong> de ton mot de passe (jamais le mot de passe lui-même), le jeton d'accès et les dernières valeurs lues (production, niveau de batterie).</li>
+</ul>
+<p>Ces données sont conservées jusqu'à ce que tu les supprimes, que tu effaces les données de l'application ou que tu la désinstalles. « Déconnecter l'onduleur » supprime immédiatement toutes les données Deye.</p>
+
+<h2>3. Données envoyées à des services tiers</h2>
+<div class="wrap"><table>
+<tr><th>Service</th><th>Données envoyées</th><th>Pourquoi</th></tr>
+<tr><td>Open-Meteo (Suisse), directement ou par un serveur relais technique hébergé chez Cloudflare</td><td>Coordonnées de l'installation, orientation et inclinaison des panneaux, adresse IP</td><td>Prévisions de rayonnement solaire et de météo</td></tr>
+<tr><td>Service d'adresses du téléphone (Google) et, en secours, OpenStreetMap Nominatim</td><td>Texte de l'adresse que tu recherches, adresse IP</td><td>Trouver les coordonnées de l'installation (seulement quand tu touches « Chercher »)</td></tr>
+<tr><td>Deye Cloud (serveur européen)</td><td>AppID, AppSecret, e-mail, empreinte du mot de passe, identifiant de station, adresse IP</td><td>Lire la production et le niveau de batterie de ton onduleur (seulement si tu le relies)</td></tr>
+<tr><td>Google Play</td><td>Achat et statut de l'abonnement (gérés par Google)</td><td>Abonnement Pro. L'application ne voit jamais tes données de paiement</td></tr>
+</table></div>
+<p>Chacun de ces services applique sa propre politique de confidentialité. Les serveurs relais éventuels transmettent les demandes sans les conserver.</p>
+
+<h2>4. Ce que l'application ne fait pas</h2>
+<ul>
+<li>Pas d'accès à ta position GPS : la position vient uniquement de l'adresse ou des coordonnées que tu saisis.</li>
+<li>Pas de publicité, pas de statistiques d'utilisation, pas de suivi entre applications.</li>
+<li>Aucune vente ni location de données.</li>
+<li>La boussole et l'inclinomètre utilisent les capteurs du téléphone en direct. Seul l'angle que tu valides est enregistré.</li>
+</ul>
+
+<h2>5. Autorisations Android</h2>
+<ul>
+<li><strong>Internet</strong> : télécharger la météo, chercher une adresse, lire l'onduleur, vérifier l'abonnement.</li>
+<li><strong>Notifications</strong> : rappels du matin et du soir, uniquement si tu les actives.</li>
+<li><strong>Démarrage</strong> : reprogrammer les rappels après un redémarrage du téléphone.</li>
+</ul>
+
+<h2>6. Base légale</h2>
+<p>Les traitements servent à faire fonctionner les services que tu demandes (exécution du contrat, article 6.1.b du RGPD). La connexion à l'onduleur repose sur ton choix explicite de l'activer.</p>
+
+<h2>7. Tes droits</h2>
+<p>Tu peux à tout moment consulter, corriger ou supprimer tes données dans l'application, ou toutes les effacer (Paramètres Android › Applications › Soleil &amp; Batterie › Stockage › Effacer les données). Pour toute question, ou pour exercer tes droits (accès, rectification, effacement, opposition), écris à l'adresse ci-dessus. Tu peux aussi introduire une réclamation auprès de l'Autorité de protection des données : <a href="https://www.autoriteprotectiondonnees.be">autoriteprotectiondonnees.be</a>.</p>
+
+<h2>8. Sécurité</h2>
+<p>Les données sont stockées dans l'espace privé de l'application, inaccessible aux autres applications. Les échanges avec les services tiers sont chiffrés (HTTPS). Le mot de passe Deye n'est jamais enregistré en clair.</p>
+
+<h2>9. Enfants</h2>
+<p>L'application s'adresse aux propriétaires d'installations solaires adultes et ne vise pas les enfants de moins de 16 ans.</p>
+
+<h2>10. Modifications</h2>
+<p>Cette politique peut évoluer avec l'application. La date de mise à jour figure en haut de la page. En cas de changement important, l'application t'en informera.</p>
+</section>
+
+<section id="nl" lang="nl">
+<h1>Privacybeleid</h1>
+<p class="meta">App „Zon &amp; Batterij” (Android) · Laatst bijgewerkt: 3 december 2026</p>
+
+<div class="box"><p><strong>Kort samengevat:</strong> de app heeft geen gebruikersaccount, bevat geen reclame of statistiektools en verkoopt geen gegevens. Je instellingen en cijfers blijven op je telefoon. Alleen de nodige informatie wordt naar de hieronder genoemde diensten gestuurd, om het weer op te halen, een adres te vinden, je omvormer uit te lezen of je abonnement te beheren.</p></div>
+
+<h2>1. Verwerkingsverantwoordelijke</h2>
+<p>Florent Durieux, zelfstandig ontwikkelaar, Aiseau-Presles (België).<br>Contact: <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a></p>
+
+<h2>2. Gegevens op je telefoon</h2>
+<p>Deze gegevens worden alleen opgeslagen in de privéruimte van de app op je toestel. De ontwikkelaar heeft er geen toegang toe.</p>
+<ul>
+<li>Je installatie: locatie (coördinaten en plaatsnaam gevonden op basis van het adres dat je ingeeft), vermogen, oriëntatie en hellingshoek van de panelen, batterijcapaciteit, gewoon verbruik.</li>
+<li>Je invoer: werkelijke productie per dag, batterijniveau, obstakels (schaduw), toestellen en verbruik, elektriciteitstarief, uren van de herinneringen.</li>
+<li>De gedownloade weersvoorspellingen.</li>
+<li>Als je een Deye-omvormer koppelt: de AppID en AppSecret die je hebt aangemaakt, je Deye Cloud-e-mail, de <strong>SHA-256-vingerafdruk</strong> van je wachtwoord (nooit het wachtwoord zelf), het toegangstoken en de laatst gelezen waarden (productie, batterijniveau).</li>
+</ul>
+<p>Deze gegevens blijven bewaard tot je ze verwijdert, de appgegevens wist of de app verwijdert. „Omvormer ontkoppelen” wist meteen alle Deye-gegevens.</p>
+
+<h2>3. Gegevens die naar derden worden gestuurd</h2>
+<div class="wrap"><table>
+<tr><th>Dienst</th><th>Verstuurde gegevens</th><th>Waarom</th></tr>
+<tr><td>Open-Meteo (Zwitserland), rechtstreeks of via een technische relaisserver bij Cloudflare</td><td>Coördinaten van de installatie, oriëntatie en hellingshoek van de panelen, IP-adres</td><td>Voorspelling van zoninstraling en weer</td></tr>
+<tr><td>Adresdienst van de telefoon (Google) en, als reserve, OpenStreetMap Nominatim</td><td>Tekst van het gezochte adres, IP-adres</td><td>De coördinaten van de installatie vinden (alleen als je op „Zoeken” tikt)</td></tr>
+<tr><td>Deye Cloud (Europese server)</td><td>AppID, AppSecret, e-mail, vingerafdruk van het wachtwoord, station-ID, IP-adres</td><td>Productie en batterijniveau van je omvormer uitlezen (alleen als je hem koppelt)</td></tr>
+<tr><td>Google Play</td><td>Aankoop en status van het abonnement (beheerd door Google)</td><td>Pro-abonnement. De app ziet nooit je betaalgegevens</td></tr>
+</table></div>
+<p>Elk van deze diensten past zijn eigen privacybeleid toe. Eventuele relaisservers sturen de verzoeken door zonder ze te bewaren.</p>
+
+<h2>4. Wat de app niet doet</h2>
+<ul>
+<li>Geen toegang tot je gps-locatie: de locatie komt alleen van het adres of de coördinaten die je ingeeft.</li>
+<li>Geen reclame, geen gebruiksstatistieken, geen tracking tussen apps.</li>
+<li>Geen verkoop of verhuur van gegevens.</li>
+<li>Het kompas en de hellingsmeter gebruiken de sensoren van de telefoon live. Alleen de hoek die je bevestigt, wordt opgeslagen.</li>
+</ul>
+
+<h2>5. Android-machtigingen</h2>
+<ul>
+<li><strong>Internet</strong>: weer downloaden, een adres zoeken, de omvormer uitlezen, het abonnement controleren.</li>
+<li><strong>Meldingen</strong>: herinneringen 's ochtends en 's avonds, alleen als je ze inschakelt.</li>
+<li><strong>Opstarten</strong>: herinneringen opnieuw plannen na het herstarten van de telefoon.</li>
+</ul>
+
+<h2>6. Rechtsgrond</h2>
+<p>De verwerkingen dienen om de diensten te leveren die je vraagt (uitvoering van de overeenkomst, artikel 6.1.b AVG). De koppeling met de omvormer berust op jouw uitdrukkelijke keuze om ze in te schakelen.</p>
+
+<h2>7. Je rechten</h2>
+<p>Je kan je gegevens op elk moment in de app bekijken, verbeteren of verwijderen, of alles wissen (Android-instellingen › Apps › Zon &amp; Batterij › Opslag › Gegevens wissen). Voor vragen of om je rechten uit te oefenen (inzage, verbetering, wissing, bezwaar), schrijf naar het adres hierboven. Je kan ook een klacht indienen bij de Gegevensbeschermingsautoriteit: <a href="https://www.gegevensbeschermingsautoriteit.be">gegevensbeschermingsautoriteit.be</a>.</p>
+
+<h2>8. Beveiliging</h2>
+<p>De gegevens staan in de privéruimte van de app, die andere apps niet kunnen lezen. De verbindingen met derden zijn versleuteld (HTTPS). Het Deye-wachtwoord wordt nooit leesbaar opgeslagen.</p>
+
+<h2>9. Kinderen</h2>
+<p>De app is bedoeld voor volwassen eigenaars van zonne-installaties en richt zich niet tot kinderen jonger dan 16 jaar.</p>
+
+<h2>10. Wijzigingen</h2>
+<p>Dit beleid kan samen met de app evolueren. De datum van de laatste wijziging staat bovenaan. Bij een belangrijke wijziging verwittigt de app je.</p>
+</section>
+</main>
+</body>
+</html>

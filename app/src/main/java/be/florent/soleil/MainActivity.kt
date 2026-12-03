@@ -23,6 +23,10 @@ import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
 
+    companion object {
+        const val PRIVACY_URL = "https://florentdrx-tech.github.io/batterie-soleil/confidentialite.html"
+    }
+
     private val shortLabels = if (L.nl) linkedMapOf(
         "p1" to "Veld 1 (kWp)", "a1" to "Oriëntatie 1 (°)",
         "p2" to "Veld 2 (kWp)", "a2" to "Oriëntatie 2 (°)",
@@ -151,6 +155,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.proBadge).setOnClickListener { Pro.showPaywall(this) }
         setupProCard()
         setupDeye()
+        setupPrivacyLink()
         applyPro()
         Reminders.schedule(this)
         handleOpen(intent)
@@ -330,6 +335,25 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         if (Pro.onChange != null) Pro.onChange = null
         super.onDestroy()
+    }
+
+    // ---------- Confidentialité ----------
+
+    private fun setupPrivacyLink() {
+        val settings = findViewById<LinearLayout>(R.id.pageSettings)
+        val dp = resources.displayMetrics.density
+        settings.addView(TextView(this).apply {
+            text = L.t("Politique de confidentialité", "Privacybeleid")
+            setTextColor(getColor(R.color.sun)); textSize = 13f
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, (6 * dp).toInt(), 0, (8 * dp).toInt())
+            setOnClickListener {
+                runCatching {
+                    startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(PRIVACY_URL + if (L.nl) "#nl" else "#fr")))
+                }
+            }
+        })
     }
 
     // ---------- Onduleur Deye ----------
