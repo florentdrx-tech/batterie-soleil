@@ -24,15 +24,15 @@ class HorizonView @JvmOverloads constructor(
     private val azMax = 315.0
     private val elMax = 70.0
 
-    private val grid = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2A3844.toInt(); strokeWidth = 1f * d }
+    private val grid = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ctx.getColor(R.color.line); strokeWidth = 1f * d }
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF8FA0AA.toInt(); textSize = 10f * d; textAlign = Paint.Align.CENTER
+        color = ctx.getColor(R.color.muted); textSize = 10f * d; textAlign = Paint.Align.CENTER
     }
     private val sunP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeWidth = 2.5f * d; strokeCap = Paint.Cap.ROUND
     }
-    private val tree = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xAA4CC283.toInt() }
-    private val build = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xAA8FA0AA.toInt() }
+    private val tree = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ctx.getColor(R.color.tree_fill) }
+    private val build = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ctx.getColor(R.color.build_fill) }
 
     fun set(lat: Double, lon: Double, obs: List<Obstacle>) {
         this.lat = lat; this.lon = lon; this.obs = obs

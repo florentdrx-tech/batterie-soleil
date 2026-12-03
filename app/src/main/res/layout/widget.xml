@@ -12,7 +12,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/t003"
-        android:textColor="#94A3AB"
+        android:textColor="@color/muted"
         android:textSize="12sp" />
 
     <LinearLayout
@@ -26,7 +26,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/t067"
-            android:textColor="#F2B632"
+            android:textColor="@color/sun"
             android:textSize="30sp"
             android:textStyle="bold" />
 
@@ -37,7 +37,7 @@
             android:layout_marginStart="10dp"
             android:layout_marginBottom="4dp"
             android:text=""
-            android:textColor="#4CC283"
+            android:textColor="@color/batt"
             android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -50,8 +50,8 @@
         android:layout_marginTop="4dp"
         android:max="100"
         android:progress="0"
-        android:progressTint="#4CC283"
-        android:progressBackgroundTint="#55FFFFFF" />
+        android:progressTint="@color/batt"
+        android:progressBackgroundTint="@color/line" />
 
     <TextView
         android:id="@+id/verdict"
@@ -60,7 +60,7 @@
         android:layout_marginTop="6dp"
         android:maxLines="2"
         android:text="@string/t068"
-        android:textColor="#E8EEF0"
+        android:textColor="@color/fg"
         android:textSize="12sp" />
 
     <TextView
@@ -70,6 +70,6 @@
         android:layout_marginTop="2dp"
         android:maxLines="2"
         android:text=""
-        android:textColor="#94A3AB"
+        android:textColor="@color/muted"
         android:textSize="11sp" />
 </LinearLayout>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0F1720</color>
+    <color name="card">#18232E</color>
+    <color name="card_stroke">#00000000</color>
+    <color name="card2">#22303C</color>
+    <color name="line">#2A3844</color>
+    <color name="fg">#EAF0F2</color>
+    <color name="muted">#8FA0AA</color>
+    <color name="sun">#F2B632</color>
+    <color name="sun_fill">#F2B632</color>
+    <color name="sun_dim">#3D3115</color>
+    <color name="batt">#4CC283</color>
+    <color name="batt_dim">#173527</color>
+    <color name="bad">#F07A7A</color>
+    <color name="bad_dim">#3A1F22</color>
+    <color name="night">#8FB4F0</color>
+    <color name="night_dim">#1C2740</color>
+    <color name="ink">#0F1720</color>
+    <color name="hero_start">#243B50</color>
+    <color name="hero_end">#18232E</color>
+    <color name="widget_bg">#EE14202B</color>
+    <color name="tree_fill">#AA4CC283</color>
+    <color name="build_fill">#AA8FA0AA</color>
+    <color name="ripple">#33FFFFFF</color>
+</resources>

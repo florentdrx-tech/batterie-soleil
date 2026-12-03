@@ -156,6 +156,7 @@ class MainActivity : Activity() {
         setupProCard()
         setupDeye()
         setupPrivacyLink()
+        setupSections()
         applyPro()
         Reminders.schedule(this)
         handleOpen(intent)
@@ -211,36 +212,132 @@ class MainActivity : Activity() {
 
     // ---------- Version Pro ----------
 
-    private val lockSaved = HashMap<View, Int>()
+    /** Carte découpée en en-tête / contenu / encart Pro, repliable dans les Paramètres. */
+    private inner class Section(val card: LinearLayout, val collapsible: Boolean) {
+        val body = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+        val lockBox = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+        val lockText: TextView
+        var expanded = !collapsible
+        var locked = false
+        var summary: TextView? = null
+        var chevron: TextView? = null
+        var onExpand: (() -> Unit)? = null
 
-    /** Masque le contenu d'une carte (sauf son titre) et affiche une invitation à passer à Pro. */
-    private fun lockCard(id: Int, locked: Boolean, teaser: String) {
-        val card = findViewById<LinearLayout>(id)
-        val existing = (0 until card.childCount).map { card.getChildAt(it) }.filter { it.tag == "lockui" }
-        if (!locked) {
-            existing.forEach { card.removeView(it) }
-            (1 until card.childCount).map { card.getChildAt(it) }.forEach { v ->
-                lockSaved.remove(v)?.let { v.visibility = it }
+        init {
+            val dp = resources.displayMetrics.density
+            val header = card.getChildAt(0)
+            val rest = (1 until card.childCount).map { card.getChildAt(it) }
+            rest.forEach { card.removeView(it); body.addView(it) }
+            if (collapsible) {
+                card.removeView(header)
+                val row = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    background = getDrawable(android.R.drawable.list_selector_background)
+                    setOnClickListener { toggle() }
+                }
+                val col = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+                col.addView(header)
+                summary = TextView(this@MainActivity).apply {
+                    setTextColor(getColor(R.color.muted)); textSize = 13f
+                    setPadding(0, (2 * dp).toInt(), 0, 0)
+                }
+                col.addView(summary)
+                row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                chevron = TextView(this@MainActivity).apply { setTextColor(getColor(R.color.muted)); textSize = 20f }
+                row.addView(chevron)
+                card.addView(row, 0)
+                card.addView(body, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    .apply { topMargin = (6 * dp).toInt() })
+            } else {
+                card.addView(body)
             }
-            return
+            lockText = TextView(this@MainActivity).apply {
+                setTextColor(getColor(R.color.muted)); textSize = 13f; setLineSpacing(0f, 1.15f)
+                setPadding(0, (8 * dp).toInt(), 0, 0)
+            }
+            lockBox.addView(lockText)
+            lockBox.addView(Button(this@MainActivity, null, 0, R.style.PrimaryButton).apply {
+                text = L.t("⭐ Découvrir Pro", "⭐ Ontdek Pro")
+                setOnClickListener { Pro.showPaywall(this@MainActivity) }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (52 * dp).toInt()).apply { topMargin = (12 * dp).toInt() })
+            card.addView(lockBox)
+            update()
         }
-        if (existing.isNotEmpty()) return
-        (1 until card.childCount).map { card.getChildAt(it) }.forEach { v ->
-            lockSaved[v] = v.visibility
-            v.visibility = View.GONE
+
+        fun toggle() {
+            expanded = !expanded
+            if (expanded) onExpand?.invoke()
+            update()
+            updateSummaries()
         }
-        val dp = resources.displayMetrics.density
-        card.addView(TextView(this).apply {
-            tag = "lockui"
-            text = "🔒 $teaser"
-            setTextColor(getColor(R.color.muted)); textSize = 13f; setLineSpacing(0f, 1.15f)
-            setPadding(0, (6 * dp).toInt(), 0, 0)
+
+        fun update() {
+            body.visibility = if (expanded && !locked) View.VISIBLE else View.GONE
+            lockBox.visibility = if (expanded && locked) View.VISIBLE else View.GONE
+            chevron?.text = if (expanded) "▴" else "▾"
+        }
+    }
+
+    private val sections = HashMap<Int, Section>()
+    private val settingsSections = ArrayList<Section>()
+
+    private fun section(id: Int): Section =
+        sections.getOrPut(id) { Section(findViewById(id), false) }
+
+    /** Paramètres : rubriques repliées, une seule ouverte à la fois, dans un ordre logique. */
+    private fun setupSections() {
+        val page = findViewById<LinearLayout>(R.id.pageSettings)
+        val inst = findViewById<View>(R.id.settingsHeader).parent as LinearLayout
+        val pro = findViewById<View>(R.id.proTitle).parent as LinearLayout
+        val order = listOf(inst, findViewById<LinearLayout>(R.id.cardDeye), findViewById<LinearLayout>(R.id.cardTar),
+            findViewById<LinearLayout>(R.id.cardShade), findViewById<LinearLayout>(R.id.cardRem), pro)
+        order.forEach { page.removeView(it) }
+        order.forEachIndexed { i, card ->
+            page.addView(card, 1 + i)
+            val sec = Section(card, true)
+            sections[card.id.takeIf { it != View.NO_ID } ?: (if (card === inst) R.id.settingsHeader else R.id.proTitle)] = sec
+            settingsSections.add(sec)
+            sec.onExpand = { settingsSections.filter { it !== sec }.forEach { o -> o.expanded = false; o.update() } }
+        }
+        // Les cartes de l'accueil et de Ma production
+        section(R.id.cardApps); section(R.id.cardDiag)
+    }
+
+    private fun lockCard(id: Int, locked: Boolean, teaser: String) {
+        val sec = section(id)
+        sec.locked = locked
+        sec.lockText.text = "🔒 $teaser"
+        sec.update()
+    }
+
+    private fun updateSummaries() {
+        if (settingsSections.isEmpty()) return
+        val pro = Pro.isPro(this)
+        fun sum(id: Int, txt: String) { sections[id]?.summary?.text = if (!pro && id != R.id.proTitle && id != R.id.settingsHeader) "🔒 Pro" else txt }
+        fun hm(k: String) = String.format(fr, "%02d:%02d", Reminders.hour(this, k), Reminders.minute(this, k))
+        val rem = listOfNotNull(
+            if (Reminders.enabled(this, Reminders.MORNING)) L.t("matin ", "ochtend ") + hm(Reminders.MORNING) else null,
+            if (Reminders.enabled(this, Reminders.EVENING)) L.t("soir ", "avond ") + hm(Reminders.EVENING) else null
+        )
+        sum(R.id.cardRem, if (rem.isEmpty()) L.t("Désactivés", "Uitgeschakeld") else rem.joinToString(" · ").replaceFirstChar { it.uppercase() })
+        sum(R.id.cardDeye, if (Deye.connected(this)) L.t("✓ Connecté · ", "✓ Gekoppeld · ") + Deye.stationName(this) else L.t("Non connecté", "Niet gekoppeld"))
+        val t = Tariffs.load(this)
+        sum(R.id.cardTar, if (t.bi) {
+            val r = listOfNotNull(
+                if (t.r1s >= 0) L.t("${t.r1s} h–${t.r1e} h", "${t.r1s}u–${t.r1e}u") else null,
+                if (t.r2s >= 0) L.t("${t.r2s} h–${t.r2e} h", "${t.r2s}u–${t.r2e}u") else null
+            ).joinToString(", ")
+            L.t("Bi-horaire · creuses $r", "Dag/nacht · daluren $r") + if (t.weekend) L.t(" + week-end", " + weekend") else ""
+        } else L.t("Mono-horaire · ", "Enkelvoudig · ") + String.format(fr, "%.2f €/kWh", t.mono))
+        val n = Store.obstacles(this).size
+        sum(R.id.cardShade, when (n) {
+            0 -> L.t("Aucun obstacle", "Geen obstakels")
+            1 -> L.t("1 obstacle", "1 obstakel")
+            else -> L.t("$n obstacles", "$n obstakels")
         })
-        card.addView(Button(this, null, 0, R.style.PrimaryButton).apply {
-            tag = "lockui"
-            text = L.t("⭐ Découvrir Pro", "⭐ Ontdek Pro")
-            setOnClickListener { Pro.showPaywall(this@MainActivity) }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (52 * dp).toInt()).apply { topMargin = (12 * dp).toInt() })
+        sections[R.id.proTitle]?.summary?.visibility = View.GONE
+        sections[R.id.settingsHeader]?.summary?.visibility = View.GONE
     }
 
     private fun applyPro() {
@@ -284,6 +381,7 @@ class MainActivity : Activity() {
                 "Gratis versie: één panelenveld. Heb je twee oriëntaties, geef dan je totale vermogen in veld 1 in of ga naar Pro.")
         }
         updateProCard()
+        updateSummaries()
     }
 
     private fun setupProCard() {
@@ -670,6 +768,7 @@ class MainActivity : Activity() {
         renderShade()
         renderDiag()
         renderDeye()
+        updateSummaries()
         settingsSummary.text = L.t("${f1(c.p1)} kWc à ${c.a1.roundToInt()}° + ${f1(c.p2)} kWc à ${c.a2.roundToInt()}°", "${f1(c.p1)} kWp op ${c.a1.roundToInt()}° + ${f1(c.p2)} kWp op ${c.a2.roundToInt()}°")
     }
 
@@ -879,15 +978,13 @@ class MainActivity : Activity() {
         val combo = Appliances.combo(c, d, all)
         val win = Appliances.bestWindow(c, d)
         val sb = StringBuilder()
-        sb.append(L.t("☀ Surplus solaire prévu : ${f1(surplus)} kWh (après ${f1(c.conso)} kWh de conso habituelle)", "☀ Verwacht zonne-overschot: ${f1(surplus)} kWh (na ${f1(c.conso)} kWh gewoon verbruik)"))
+        sb.append(L.t("☀ Surplus prévu ${f1(surplus)} kWh", "☀ Verwacht overschot ${f1(surplus)} kWh"))
         if (win != null && surplus > 0.2) {
-            sb.append(L.t("\n🕐 Meilleur moment : ${win.first} h – ${win.first + 2} h", "\n🕐 Beste moment: ${win.first}u – ${win.first + 2}u"))
+            sb.append(L.t("  ·  🕐 ${win.first} h–${win.first + 2} h", "  ·  🕐 ${win.first}u–${win.first + 2}u"))
         }
-        sb.append(
-            if (combo.isEmpty()) L.t("\nPas assez de soleil pour lancer un gros appareil sans tirer sur le réseau ou la batterie.", "\nNiet genoeg zon om een groot toestel te laten draaien zonder net of batterij.")
-            else L.t("\nDe quoi faire tourner : ", "\nGenoeg voor: ") + combo.joinToString(", ") { it.name } +
-                (if (Tariffs.load(this).capa && combo.size > 1) L.t("\n⚡ Tarif capacitaire : lance-les l'un après l'autre pour ne pas augmenter ton pic mensuel.", "\n⚡ Capaciteitstarief: zet ze na elkaar aan om je maandpiek niet te verhogen.") else "")
-        )
+        if (Tariffs.load(this).capa && combo.size > 1) {
+            sb.append(L.t("\n⚡ Lance-les l'un après l'autre (tarif capacitaire)", "\n⚡ Zet ze na elkaar aan (capaciteitstarief)"))
+        }
         appSummary.text = sb.toString()
 
         if (manageAll) {
@@ -928,10 +1025,9 @@ class MainActivity : Activity() {
         texts.addView(TextView(this).apply {
             text = app.name; setTextColor(getColor(R.color.fg)); textSize = 14f
         })
-        val detail = StringBuilder("${f1(app.kwh)} kWh · ${f1(app.kw)} kW")
+        val detail = StringBuilder(if (r == null) "${f1(app.kwh)} kWh · ${f1(app.kw)} kW" else "")
         if (r != null) {
             val slot = Appliances.slotLabel(fut, r)
-            detail.append("\n")
             when {
                 r.advice == Advice.YES -> detail.append("☀ $slot")
                 r.planOffPeak -> detail.append(L.t("🌙 Heures creuses $slot", "🌙 Daluren $slot"))
@@ -939,8 +1035,7 @@ class MainActivity : Activity() {
                 r.advice == Advice.LATER -> detail.append(L.t("Pas de bon jour d'ici 4 jours", "Geen goede dag binnen 4 dagen"))
                 else -> detail.append(L.t("≈ ${(r.coverage * 100).roundToInt()} % solaire, $slot", "≈ ${(r.coverage * 100).roundToInt()} % zon, $slot"))
             }
-            detail.append(" · ≈ ${eur(r.cost)}")
-            if (r.costPeak - r.cost > 0.05) detail.append(L.t(" au lieu de ", " in plaats van ") + eur(r.costPeak))
+            detail.append(" · ${eur(r.cost)}")
         }
         if (r == null) detail.append(if (app.on) L.t(" · activé", " · aan") else L.t(" · désactivé", " · uit"))
         texts.addView(TextView(this).apply {
@@ -1186,15 +1281,23 @@ class MainActivity : Activity() {
             row.addView(TextView(this).apply { text = icon; textSize = 18f },
                 LinearLayout.LayoutParams((34 * dp).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT))
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            col.addView(TextView(this).apply {
-                text = title; textSize = 14f; setTextColor(getColor(R.color.fg))
+            val open = tips.size == 1
+            val head = TextView(this).apply {
+                text = title + if (open) "" else "  ▾"; textSize = 14f; setTextColor(getColor(R.color.fg))
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            })
-            col.addView(TextView(this).apply {
+            }
+            val detailTv = TextView(this).apply {
                 text = txt; textSize = 13f; setTextColor(getColor(R.color.muted)); setLineSpacing(0f, 1.15f)
-                setPadding(0, (2 * dp).toInt(), 0, 0)
-            })
+                setPadding(0, (4 * dp).toInt(), 0, 0)
+                visibility = if (open) View.VISIBLE else View.GONE
+            }
+            col.addView(head); col.addView(detailTv)
             row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (!open) row.setOnClickListener {
+                val show = detailTv.visibility != View.VISIBLE
+                detailTv.visibility = if (show) View.VISIBLE else View.GONE
+                head.text = title + if (show) "  ▴" else "  ▾"
+            }
             diagCauses.addView(row)
         }
     }

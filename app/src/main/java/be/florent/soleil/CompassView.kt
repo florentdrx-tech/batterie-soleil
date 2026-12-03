@@ -23,11 +23,11 @@ class CompassView @JvmOverloads constructor(
         set(v) { field = v; invalidate() }
 
     private val d = resources.displayMetrics.density
-    private val fg = 0xFFEAF0F2.toInt()
-    private val muted = 0xFF8FA0AA.toInt()
-    private val line = 0xFF2A3844.toInt()
-    private val sun = 0xFFF2B632.toInt()
-    private val card2 = 0xFF22303C.toInt()
+    private val fg = ctx.getColor(R.color.fg)
+    private val muted = ctx.getColor(R.color.muted)
+    private val line = ctx.getColor(R.color.line)
+    private val sun = ctx.getColor(R.color.sun_fill)
+    private val card2 = ctx.getColor(R.color.card2)
 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply {

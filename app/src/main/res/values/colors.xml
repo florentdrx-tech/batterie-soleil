@@ -1,17 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Thème clair (par défaut). Le thème sombre est dans values-night/colors.xml -->
 <resources>
     <color name="icon_bg">#14202B</color>
-    <color name="bg">#0F1720</color>
-    <color name="card">#18232E</color>
-    <color name="card2">#22303C</color>
-    <color name="line">#2A3844</color>
-    <color name="fg">#EAF0F2</color>
-    <color name="muted">#8FA0AA</color>
-    <color name="sun">#F2B632</color>
-    <color name="sun_dim">#3D3115</color>
-    <color name="batt">#4CC283</color>
-    <color name="batt_dim">#173527</color>
-    <color name="bad">#F07A7A</color>
-    <color name="night">#8FB4F0</color>
-    <color name="ink">#0F1720</color>
+    <color name="bg">#F3F5F7</color>
+    <color name="card">#FFFFFF</color>
+    <color name="card_stroke">#E3E8EC</color>
+    <color name="card2">#EEF1F4</color>
+    <color name="line">#E3E8EC</color>
+    <color name="fg">#16212A</color>
+    <color name="muted">#5D6A73</color>
+    <color name="sun">#A86E00</color>
+    <color name="sun_fill">#F2B632</color>
+    <color name="sun_dim">#FFF3D6</color>
+    <color name="batt">#1E8A52</color>
+    <color name="batt_dim">#DDF2E5</color>
+    <color name="bad">#C0392B</color>
+    <color name="bad_dim">#FBE4E1</color>
+    <color name="night">#2F5FB3</color>
+    <color name="night_dim">#E4ECFA</color>
+    <color name="ink">#16212A</color>
+    <color name="hero_start">#E3EFFA</color>
+    <color name="hero_end">#FFFFFF</color>
+    <color name="widget_bg">#F5FFFFFF</color>
+    <color name="tree_fill">#994CC283</color>
+    <color name="build_fill">#998FA0AA</color>
+    <color name="ripple">#1F000000</color>
 </resources>

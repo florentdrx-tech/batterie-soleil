@@ -17,10 +17,10 @@ class BatteryView @JvmOverloads constructor(
 ) : View(ctx, attrs) {
 
     private val d = resources.displayMetrics.density
-    private val fgColor = 0xFFEAF0F2.toInt()
-    private val inkColor = 0xFF0F1720.toInt()
-    private val battColor = 0xFF4CC283.toInt()
-    private val lowColor = 0xFFF2B632.toInt()
+    private val fgColor = ctx.getColor(R.color.fg)
+    private val inkColor = ctx.getColor(R.color.card)
+    private val battColor = ctx.getColor(R.color.batt)
+    private val lowColor = ctx.getColor(R.color.sun_fill)
 
     private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeWidth = 3f * d; color = fgColor
